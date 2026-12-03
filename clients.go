@@ -27,6 +27,7 @@ func formatUUID(raw string) string {
 }
 
 func LookupMojangUUID(name string) (string, string, error) {
+	// https://minecraft.wiki/w/Mojang_API#Query_player_UUID
 	endpoint := "https://api.mojang.com/users/profiles/minecraft/" + url.PathEscape(name)
 	resp, err := httpClient.Get(endpoint)
 	// if error does in fact exist then print it out
@@ -47,6 +48,7 @@ func LookupMojangUUID(name string) (string, string, error) {
 }
 
 func LookupMojangName(uuid string) (string, error) {
+	// https://minecraft.wiki/w/Mojang_API#Query_player_profile
 	clean := strings.ReplaceAll(uuid, "-", "")
 	endpoint := "https://sessionserver.mojang.com/session/minecraft/profile/" + url.PathEscape(clean)
 	resp, err := httpClient.Get(endpoint)
@@ -73,6 +75,7 @@ type PelicanClient struct {
 }
 
 func (p *PelicanClient) SendCommand(cmd string) error {
+	// https://pelican.dev/docs/api/client/servers/send-command
 	endpoint := fmt.Sprintf("%s/api/client/servers/%s/command", strings.TrimRight(p.BaseURL, "/"), p.ServerID)
 	payload, err := json.Marshal(map[string]string{"command": cmd})
 	if err != nil {
