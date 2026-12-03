@@ -3,4 +3,4 @@
 *.db-shm
 *.db-wal
 gatekeeper
-gatekeeper.exe
+*.exe

@@ -114,7 +114,7 @@ func main() {
 			Data: &discordgo.InteractionResponseData{Flags: discordgo.MessageFlagsEphemeral},
 		})
 		reply := func(msg string) {
-			_, _ = s.InteractionResponseEdit(i.Interaction, &discordgo.InteractionEdit{Content: &msg})
+			_, _ = s.InteractionResponseEdit(i.Interaction, &discordgo.WebhookEdit{Content: &msg})
 		}
 
 		var mcName, discordID string
