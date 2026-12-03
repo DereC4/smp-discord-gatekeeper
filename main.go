@@ -129,11 +129,16 @@ func main() {
 		if discordID == "" {
 			// https://discord.com/developers/docs/resources/channel#get-channel
 			ch, err := s.Channel(i.ChannelID)
-			if err != nil || ch.OwnerID == "" {
-				reply("Error: pass `discord_user` explicitly.")
+			if err == nil && ch.ParentID != "" {
+				// https://discord.com/developers/docs/resources/message#get-channel-message
+				if parentMsg, err := s.ChannelMessage(ch.ParentID, ch.ID); err == nil && parentMsg.Author != nil && !parentMsg.Author.Bot {
+					discordID = parentMsg.Author.ID
+				}
+			}
+			if discordID == "" {
+				reply("Error: could not detect applicant; pass `discord_user` explicitly.")
 				return
 			}
-			discordID = ch.OwnerID
 		}
 
 		uuid, canonicalName, err := LookupMojangUUID(mcName)
