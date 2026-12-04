@@ -51,7 +51,7 @@ func auditGuild(s *discordgo.Session, store *Store, guildID string) {
 	}
 }
 
-func processPending(s *discordgo.Session, store *Store, pelican *PelicanClient, logChannelID string) {
+func processPending(s *discordgo.Session, store *Store, pelican *PelicanClient, logChannelID string, dewhitelistCmd string) {
 	pending, err := store.GetPending()
 	if err != nil {
 		return
@@ -61,7 +61,7 @@ func processPending(s *discordgo.Session, store *Store, pelican *PelicanClient, 
 		if err != nil || name == "" {
 			name = p.MCName
 		}
-		if err := pelican.SendCommand("dewhitelist " + name); err != nil {
+		if err := pelican.SendCommand(dewhitelistCmd + " " + name); err != nil {
 			log.Printf("dewhitelist %s failed (attempt %d): %v", name, p.Attempts+1, err)
 			_ = store.IncrementAttempt(p.ID)
 			continue
@@ -91,6 +91,10 @@ func main() {
 		dbPath = "gatekeeper.db"
 	}
 	logChannelID := strings.TrimSpace(os.Getenv("LOG_CHANNEL_ID"))
+	dewhitelistCmd := strings.TrimSpace(os.Getenv("DEWHITELIST_CMD"))
+	if dewhitelistCmd == "" {
+		dewhitelistCmd = "dewhitelist"
+	}
 
 	store, err := OpenStore(dbPath)
 	if err != nil {
@@ -194,7 +198,7 @@ func main() {
 	}
 
 	auditGuild(dg, store, guildID)
-	processPending(dg, store, pelican, logChannelID)
+	processPending(dg, store, pelican, logChannelID, dewhitelistCmd)
 
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
@@ -210,7 +214,7 @@ func main() {
 		case <-auditTicker.C:
 			auditGuild(dg, store, guildID)
 		case <-workerTicker.C:
-			processPending(dg, store, pelican, logChannelID)
+			processPending(dg, store, pelican, logChannelID, dewhitelistCmd)
 		case <-stop:
 			return
 		}

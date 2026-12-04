@@ -1,0 +1,1 @@
+Hello! I made this for my Minecraft server but you can easily repurpose it to use for your own, to whitelist players directly from Discord
