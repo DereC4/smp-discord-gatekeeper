@@ -32,7 +32,11 @@ func auditGuild(s *discordgo.Session, store *Store, guildID string) {
 	for {
 		// https://discord.com/developers/docs/resources/guild#list-guild-members
 		members, err := s.GuildMembers(guildID, after, 1000)
-		if err != nil || len(members) == 0 {
+		if err != nil {
+			log.Printf("audit aborted: failed to list guild members: %v", err)
+			return
+		}
+		if len(members) == 0 {
 			break
 		}
 		for _, m := range members {
